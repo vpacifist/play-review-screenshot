@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5 — 2026-12-12
+
+- Avoid scanning every review and rewriting toolbar styles on each timer tick. Test pagination with 50 reviews.
+
 ## 0.2.4 — 2026-12-12
 
 - Cancel capture when switching tabs, including a quick switch back.

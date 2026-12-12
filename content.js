@@ -17,13 +17,23 @@
     return [...new Set([...document.querySelectorAll('review, .review-container')].map(reviewRoot).filter(Boolean))];
   }
   function say(text,timeout=7000){notice?.remove();const n=document.createElement('div');n.className='message';n.textContent=text;ui.append(n);notice=n;if(timeout)setTimeout(()=>n.remove(),timeout);}
+  let page,layout='';
   function place(){
     if(busy)return;
-    // Verified against the user's DOM export, not guessed private selectors.
+    // Pagination replaces cards, but usually keeps the page and header.
+    if(!page?.isConnected)page=document.querySelector('user-feedback-reviews-page');
+    const visible=!!page||!!document.querySelector('review .review-content, .review-container .review-content');
     const row=document.querySelector('header.material-header .main-row'),spacer=row?.querySelector('.material-spacer');
-    if(row&&spacer){if(host.parentElement!==row)row.insertBefore(host,spacer);host.style.cssText='display:block;flex:0 0 auto;margin-left:24px;z-index:1000';}
-    else host.style.cssText='position:fixed;left:260px;top:12px;z-index:2147483647';
-    host.style.display=reviews().length||document.querySelector('user-feedback-reviews-page')?'block':'none';
+    if(spacer){
+      if(host.parentElement!==row)row.insertBefore(host,spacer);
+    }else if(host.parentElement!==document.documentElement)document.documentElement.append(host);
+    const next=spacer?'inline':'fixed';
+    if(layout!==next){
+      layout=next;
+      host.style.cssText=spacer?'flex:0 0 auto;margin-left:24px;z-index:1000':'position:fixed;left:260px;top:12px;z-index:2147483647';
+    }
+    const display=visible?'block':'none';
+    if(host.style.display!==display)host.style.display=display;
   }
   function stop(){selecting=false;highlight?.remove();highlight=null;shot.textContent='Скриншот отзыва';}
   function fields(review){
