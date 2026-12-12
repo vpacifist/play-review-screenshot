@@ -2,7 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from zipfile import ZIP_STORED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 manifest = json.loads((ROOT / 'manifest.json').read_text(encoding='utf8'))
@@ -14,11 +14,11 @@ for name in files:
 out = ROOT / 'dist'
 out.mkdir(exist_ok=True)
 target = out / f'play-review-screenshot-{version}.zip'
-with ZipFile(target, 'w', compression=ZIP_DEFLATED) as archive:
+with ZipFile(target, 'w', compression=ZIP_STORED) as archive:
     for name in sorted(files):
         info = ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
         info.create_system = 3  # Stable ZIP metadata on Windows and Unix.
-        info.compress_type = ZIP_DEFLATED
+        info.compress_type = ZIP_STORED  # Avoid zlib-version differences.
         info.external_attr = 0o100644 << 16
         data = (ROOT / name).read_bytes()
         if name.endswith(('.js', '.json')):
