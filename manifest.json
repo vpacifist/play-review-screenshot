@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Play Reviews — Скриншот отзыва",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "minimum_chrome_version": "109",
-  "description": "Локальный PNG русского оригинала отзыва с копированием в буфер.",
+  "description": "Копирует отзыв на языке оригинала в буфер обмена как PNG. Работает локально.",
   "permissions": [
     "clipboardWrite"
   ],

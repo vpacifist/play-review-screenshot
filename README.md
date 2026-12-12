@@ -1,6 +1,6 @@
 # Play Review Screenshot
 
-A local Chrome Manifest V3 extension that copies a clean Google Play Console review to the clipboard as a PNG. The current version supports original review text containing Cyrillic; the interface is in Russian.
+A local Chrome Manifest V3 extension that copies a clean Google Play Console review to the clipboard as a PNG. Reviews keep their original language. The interface is in Russian.
 
 **No servers, telemetry, runtime dependencies, or remote code.** Independent community project, not affiliated with or endorsed by Google.
 
@@ -30,7 +30,7 @@ The host permission is broad. Chrome offers `activeTab` as an alternative, but t
 ## Limits
 
 - The Play Console DOM can change. Selectors were derived from a supplied DOM structure and verified by local tests; this is not an official Google API.
-- Original text must contain Cyrillic. This check is not full language detection.
+- If the translation panel exists but the original is missing or empty, open “Show original” and retry. Switching tabs during capture cancels the operation.
 - Long reviews must fit in the viewport after cleanup; zoom out if requested.
 - Keep the tab active and avoid resizing or navigating during capture.
 - The `?` button shows local diagnostics without review text or author names.
@@ -50,7 +50,7 @@ python scripts/build.py
 
 The build produces `dist/play-review-screenshot-VERSION.zip` using an explicit file allowlist. Tests and npm packages are development-only and are not shipped. The test fixture contains generic synthetic text and a reduced review structure, not real reviews or account details.
 
-Each release is a Git tag matching `manifest.json` (`v0.2.3`, for example). GitHub Actions validates tests, packages the extension and publishes a release for a pushed version tag. Store submission remains separate; see [store/SUBMISSION.md](store/SUBMISSION.md).
+Each release is a Git tag matching `manifest.json` (`v0.2.4`, for example). GitHub Actions validates tests, packages the extension and publishes a release for a pushed version tag. Store submission remains separate; see [store/SUBMISSION.md](store/SUBMISSION.md).
 
 ## Contributing
 

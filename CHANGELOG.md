@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.4 — 2026-12-12
+
+- Cancel capture when switching tabs, including a quick switch back.
+- Keep the original review in any language. Skip capture if the translation panel lacks the original.
+- Add regression tests for both cases.
+
 ## 0.2.3 — 2026-12-12
 
 - Prepare the first public MIT-licensed source release.

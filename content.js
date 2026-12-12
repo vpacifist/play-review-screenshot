@@ -32,8 +32,8 @@
     const stars=review.querySelector('.review-content > star-rating > div');
     const translation=review.querySelector('.review-content > .review-translation-container');
     const text=translation?translation.querySelector('.original-language-review-container > p.pc-emphasized'):review.querySelector('.review-content > p.review-text');
-    if(!author||!date||!stars||!text?.textContent.trim())throw Error('Не найдены имя, дата, звёзды или оригинал. Нужна новая диагностика DOM.');
-    if(!/[А-Яа-яЁё]/.test(text.textContent))throw Error('В оригинале не найден русский текст. Снимок отменён.');
+    if(!text?.textContent.trim())throw Error('Не найден оригинал отзыва. Откройте «Показать оригинал» и повторите.');
+    if(!author||!date||!stars)throw Error('Не найдены имя, дата или звёзды. Нужна новая диагностика DOM.');
     return {author,date,stars,text};
   }
   const frame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -45,13 +45,20 @@
     const scrolls=[...document.querySelectorAll('*')].filter(e=>e.scrollTop||e.scrollLeft).map(e=>[e,e.scrollLeft,e.scrollTop]);
     const windowScroll=[scrollX,scrollY];
     const set=(e,p,v)=>{if(!changes.has(e))changes.set(e,e.getAttribute('style'));e.style.setProperty(p,v,'important');};
+    let switched=document.hidden;
+    const onVisibility=()=>{if(document.hidden)switched=true;};
+    const checkTab=()=>{
+      if(switched||document.hidden)throw Error('Вкладка изменилась во время захвата. Повторите выбор.');
+    };
+    document.addEventListener('visibilitychange',onVisibility);
     try{
+      checkTab();
       const f=fields(review),keep=Object.values(f),paths=new Set();
       // Inherited console styles can depend on ancestors outside <review>.
       // Read them before moving the original node into the capture layer.
       const appearance=keep.flatMap(e=>[e,...e.querySelectorAll('*')]).map(e=>{
         const c=getComputedStyle(e);
-        return [e,{color:c.color,'font-family':c.fontFamily,'font-size':c.fontSize,'font-weight':c.fontWeight,'font-style':c.fontStyle,'line-height':c.lineHeight,'letter-spacing':c.letterSpacing}];
+        return [e,{color:c.color,direction:c.direction,'font-family':c.fontFamily,'font-size':c.fontSize,'font-weight':c.fontWeight,'font-style':c.fontStyle,'line-height':c.lineHeight,'letter-spacing':c.letterSpacing}];
       });
       for(const leaf of keep)for(let e=leaf;e&&e!==review;e=e.parentElement)paths.add(e);
       const oldWidth=review.getBoundingClientRect().width,computed=getComputedStyle(review),font=computed.font,color=computed.color;
@@ -85,7 +92,9 @@
       const textRects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
       if(!textRects.length||textRects.some(r=>r.top<rect.top-1||r.bottom>rect.bottom+1||r.left<rect.left-1||r.right>rect.right+1))throw Error('Оригинальный текст скрыт или обрезан. Снимок отменён; откройте оригинал и повторите.');
       const originalText=f.text.textContent;
+      checkTab();
       const response=await chrome.runtime.sendMessage({type:'capture'});
+      checkTab();
       if(response?.error)throw Error(response.error);
       if(location.href!==url||!review.isConnected||f.text.textContent!==originalText)throw Error('Страница изменилась во время захвата. Повторите выбор.');
       const after=review.getBoundingClientRect();
@@ -96,11 +105,13 @@
         // Exactly one crop of the cleaned DOM card; no fragment stitching.
         canvas.getContext('2d').drawImage(bitmap,rect.x*sx,rect.y*sy,rect.width*sx,rect.height*sy,0,0,canvas.width,canvas.height);
         const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('Не удалось создать PNG');
+        checkTab();
         await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);lastReport={width:canvas.width,height:canvas.height,original:true};
       }finally{bitmap.close();}
       shot.textContent='Скопировано';say('Скопировано — PNG отзыва в буфере.');setTimeout(()=>{if(!selecting)shot.textContent='Скриншот отзыва';},2500);
     }catch(e){lastError=e.message;say('Не скопировано: '+e.message,12000);}
     finally{
+      document.removeEventListener('visibilitychange',onVisibility);
       // Restore exact inline styles and original DOM position on every exit.
       for(const [e,style] of changes){if(style===null)e.removeAttribute('style');else e.setAttribute('style',style);}
       if(placeholder?.parentNode)placeholder.replaceWith(review);
@@ -130,6 +141,6 @@
   },true);
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&selecting){stop();notice?.remove();}},true);
   document.addEventListener('scroll',()=>{highlight?.remove();highlight=null;},true);
-  ui.querySelector('#diag').onclick=()=>{const report={version:'0.2.3',reviews:reviews().length,viewport:[innerWidth,innerHeight],lastError,lastReport};say(JSON.stringify(report,null,2),20000);console.info('[Play Review Screenshot]',report);};
+  ui.querySelector('#diag').onclick=()=>{const report={version:chrome.runtime.getManifest().version,reviews:reviews().length,viewport:[innerWidth,innerHeight],lastError,lastReport};say(JSON.stringify(report,null,2),20000);console.info('[Play Review Screenshot]',report);};
   let url=location.href;setInterval(()=>{if(url!==location.href){url=location.href;stop();notice?.remove();}place();},1000);place();
 })();

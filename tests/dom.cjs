@@ -1,7 +1,7 @@
 const {JSDOM}=require('jsdom');
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const source=JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'fixtures/reviews.json'),'utf8'));
-async function test(failure,hiddenText=false,mode='list'){
+async function test(failure,hiddenText=false,mode='list',text='Русский оригинал'){
  const dom=new JSDOM('<!doctype html><body></body>',{url:'https://play.google.com/console/reviews',runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window,d=w.document;
  w.console.info=()=>{};
@@ -33,15 +33,34 @@ async function test(failure,hiddenText=false,mode='list'){
  const original=review.querySelector('.original-language-review-container');
  original.style.visibility='hidden';original.style.opacity='0';
  original.querySelector('text-with-highlights').style.visibility='hidden';
+ const main=review.querySelector('.review-content > p.review-text');
+ const plain=mode==='plain',invalid=mode==='missing'||mode==='empty';
+ main.textContent=plain?text:'Перевод';
+ original.querySelector('text-with-highlights').textContent=text;
+ if(plain)original.closest('.review-translation-container').remove();
+ if(mode==='missing')original.remove();
+ if(mode==='empty')original.querySelector('p.pc-emphasized').textContent='  ';
+ let requests=0;
  const styles=[review,...review.querySelectorAll('*')].map(e=>[e,e.getAttribute('style')]);
- w.chrome={runtime:{async sendMessage(){
+ w.chrome={runtime:{getManifest:()=>require("../manifest.json"),async sendMessage(){
+   requests++;
    assert.notEqual(review.parentNode,parent);
    assert.equal(review.querySelector('review-reply').style.display,'none');
-   assert.equal(review.querySelector('.review-content > p.review-text').style.display,'none');
+   if(plain)assert.notEqual(main.style.display,'none');
+   else assert.equal(main.style.display,'none');
    assert.equal(review.querySelector('.second-description-row').style.display,'none');
-   assert.notEqual(review.querySelector('.original-language-review-container').style.display,'none');
+   if(!plain){
+   assert.ok(original.querySelector('p.pc-emphasized').textContent.includes(text));
+   assert.notEqual(original.style.display,'none');
    assert.equal(original.style.visibility,'visible');assert.equal(original.style.opacity,'1');
    assert.equal(original.querySelector('text-with-highlights').style.visibility,'visible');
+   }
+   if(mode==='switch'){
+     for(const hidden of [true,false]){
+       Object.defineProperty(d,'hidden',{value:hidden,configurable:true});
+       d.dispatchEvent(new w.Event('visibilitychange'));
+     }
+   }
    if(failure)return {error:'test failure'};
    return {data:'data:image/png;base64,AA=='};
  }}};
@@ -60,15 +79,22 @@ async function test(failure,hiddenText=false,mode='list'){
  await new Promise(r=>setTimeout(r,500));
  assert.equal(review.parentNode,parent);assert.equal(review.nextSibling,next);
  for(const [e,s]of styles)assert.equal(e.getAttribute('style'),s);
- assert.equal(copies,failure||hiddenText?0:1);assert.equal(draws,failure||hiddenText?0:1);
+ const cancelled=failure||hiddenText||invalid||mode==='switch';
+ assert.equal(requests,invalid||hiddenText?0:1);
+ assert.equal(copies,cancelled?0:1);assert.equal(draws,cancelled?0:1);
+ if(invalid)assert.match(shadow.textContent,/оригинал/);
+ if(mode==='switch')assert.match(shadow.textContent,/Вкладка/);
  if(hiddenText)assert.match(shadow.textContent,/скрыт или обрезан/);
  if(failure)assert.match(shadow.textContent,/test failure/);
- if(!failure&&!hiddenText)assert.match(shadow.querySelector('#shot').textContent,/Скопировано/);
+ if(!cancelled)assert.match(shadow.querySelector('#shot').textContent,/Скопировано/);
  dom.window.close();
 }
 (async()=>{
  await test(false);await test(true);await test(false,true);
  await test(false,false,'detail');await test(false,false,'container');
  await test(true,false,'detail');await test(false,false,'lazy');
- console.log('PASS: list selection; standalone review and container without list/page ancestors; single-review direct capture; delayed SPA load; no duplicate cards; visibility, clipping guard and restoration on success/errors');
+ await test(false,false,'detail','便利です');
+ await test(false,false,'plain','Great app');
+ for(const mode of ['missing','empty','switch'])await test(false,false,mode);
+ console.log('PASS: multilingual originals, missing originals, tab switching, list selection; standalone review and container without list/page ancestors; single-review direct capture; delayed SPA load; no duplicate cards; visibility, clipping guard and restoration on success/errors');
 })().catch(e=>{console.error(e);process.exit(1);});

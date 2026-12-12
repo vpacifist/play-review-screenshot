@@ -8,13 +8,13 @@ Name: **Play Review Screenshot**
 
 Summary:
 
-Copy a clean Google Play Console review as a PNG, keeping its author, date, stars and original Russian text. Fully local.
+Copy a clean Google Play Console review as a PNG, keeping its author, date, stars and original text. Fully local.
 
 Description:
 
 Play Review Screenshot adds a screenshot button to Google Play Console Reviews. Click it, select a review, and paste the resulting PNG into your preferred application. On an individual review page, one click starts capture.
 
-The extension keeps the console's original text and star rendering. It temporarily hides device/app metadata, translation, actions, replies and review history, takes a single screenshot crop, and restores the page. Original text containing Cyrillic is supported; the interface is in Russian. Very long reviews may require zooming out.
+The extension keeps the console's original text and star rendering. It temporarily hides device/app metadata, translation, actions, replies and review history, takes a single screenshot crop, and restores the page. Reviews keep their original language. The interface is in Russian. Very long reviews may require zooming out.
 
 Everything runs locally. No accounts beyond your existing Play Console access, no analytics, no servers, no remote code, and no data sent to the developer. The output contains author names and review text; share it responsibly. The OS clipboard and applications where you paste are governed by their own settings.
 
