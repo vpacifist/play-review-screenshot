@@ -17,6 +17,7 @@ target = out / f'play-review-screenshot-{version}.zip'
 with ZipFile(target, 'w', compression=ZIP_DEFLATED) as archive:
     for name in sorted(files):
         info = ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
+        info.create_system = 3  # Stable ZIP metadata on Windows and Unix.
         info.compress_type = ZIP_DEFLATED
         info.external_attr = 0o100644 << 16
         data = (ROOT / name).read_bytes()
