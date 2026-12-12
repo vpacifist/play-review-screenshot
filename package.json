@@ -1,0 +1,10 @@
+{
+  "name": "play-review-screenshot",
+  "version": "0.2.3",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --check content.js && node --check background.js && node tests/background.cjs && node tests/dom.cjs"
+  },
+  "devDependencies": {"jsdom": "30.1.3"}
+}

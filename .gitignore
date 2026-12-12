@@ -1,0 +1,14 @@
+node_modules/
+work/
+outputs/
+dist/
+*.log
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crx
+play-review-dom*.json
+.DS_Store
+Thumbs.db
