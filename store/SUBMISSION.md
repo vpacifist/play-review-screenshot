@@ -1,6 +1,6 @@
 # Chrome Web Store submission
 
-Status: prepared locally; not submitted or approved. Use the current ZIP from GitHub Releases (or `python scripts/build.py`). Do not upload the repository archive, tests, DOM dumps, or `node_modules`.
+Status: draft created in the developer dashboard; not submitted or approved. Use the current ZIP from GitHub Releases (or `python scripts/build.py`). Do not upload the repository archive, tests, DOM dumps, or `node_modules`.
 
 ## Listing draft
 
@@ -45,8 +45,8 @@ The functional target requires a Google Play Console account with access to app 
 ## Assets and remaining account steps
 
 - Icon: `icons/icon-128.png` (original artwork; no Google logo).
-- Add at least one current screenshot of the functioning extension, using synthetic review data or properly redacted data. Prefer 1280×800 or 640×400 per current store requirements. Do not use the historical failed screenshot or real reviewer names from the development chat.
-- Add the required small promotional image if requested by the current dashboard; use your own artwork.
+- `store/screenshot-demo-1280x800.png` is a clearly labeled illustration of the result using synthetic review data, not a live Console screenshot or a real review. Replace or supplement it with a real, redacted in-use screenshot if reviewers request one. Never use reviewer names from the development chat.
+- Small promotional image: `store/promo-440x280.png`. Both store graphics are original artwork with SVG source, not Google branding.
 - Confirm the publisher identity/contact and any required verification in your registered developer account.
 - Upload the runtime ZIP, fill the listing/privacy/test instructions, preview the public information, and submit for review.
 

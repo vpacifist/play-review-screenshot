@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800">
+  <rect width="1280" height="800" fill="#f2f6ff"/>
+  <g font-family="Arial,sans-serif">
+    <text x="80" y="100" fill="#1a4ea2" font-size="20" font-weight="700">PLAY REVIEW SCREENSHOT</text>
+    <text x="80" y="174" fill="#142a4f" font-size="48" font-weight="700">Выберите отзыв. Вставьте PNG.</text>
+    <text x="80" y="222" fill="#486387" font-size="24">Имя · Дата · Звёзды · Русский оригинал</text>
+    <rect x="80" y="286" width="1120" height="290" rx="16" fill="#dce6f6"/>
+    <rect x="80" y="278" width="1120" height="290" rx="16" fill="white"/>
+    <text x="128" y="342" fill="#4b5054" font-size="25">Пользователь приложения</text>
+    <text x="670" y="342" fill="#4b5054" font-size="25">12 дек. 2026 г.</text>
+    <text x="128" y="408" fill="#006b9e" font-size="44" letter-spacing="3">★★★★★</text>
+    <text x="128" y="474" fill="#202124" font-size="28">Всё работает отлично.</text>
+    <text x="128" y="516" fill="#202124" font-size="28">Спасибо за удобное приложение!</text>
+    <text x="80" y="626" fill="#486387" font-size="18">Иллюстрация результата с демонстрационными данными.</text>
+    <text x="80" y="704" fill="#142a4f" font-size="26" font-weight="700">Локальная обработка. Открытый код. MIT.</text>
+    <text x="80" y="748" fill="#486387" font-size="18">Без технических полей, перевода и ответа. Без отправки данных на сервер.</text>
+  </g>
+</svg>
